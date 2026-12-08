@@ -93,7 +93,7 @@ fix_ownership_and_perms "$PKGVAR" "$ENV_FILE"
 # 校验 Python 3.12 是否存在
 if ! PY="$(find_python312)"; then
     echo "[octop-native] 错误：飞牛系统中未找到 Python 3.12。" > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>&1 || true
-    echo "请先前往飞牛应用中心 → 开发工具 → 安装「Python 3.12」，然后重新安装 Octop 本地版。" > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>&1 || true
+    echo "请先前往飞牛应用中心 → 开发工具 → 安装「Python 3.12」，然后重新安装 PAgent 本地版。" > "${TRIM_TEMP_LOGFILE:-/dev/null}" 2>&1 || true
     exit 1
 fi
 

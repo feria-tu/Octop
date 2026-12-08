@@ -238,7 +238,7 @@ export default function ProfileOverview({
           )}
           emptyHint={t(
             "memory.terminal.emptyAboutMe",
-            "Octop 还在了解你，多聊几次就会补上",
+            "PAgent 还在了解你，多聊几次就会补上",
           )}
           onViewAll={onViewAll}
         />
@@ -262,7 +262,7 @@ export default function ProfileOverview({
           title={t("memory.terminal.toldMe", "你提到的事实")}
           subtitle={t(
             "memory.terminal.toldMeDesc",
-            "最近被 Octop 记下的关键内容",
+            "最近被 PAgent 记下的关键内容",
           )}
           loading={firstLoading}
           total={state.toldMe.length}

@@ -1,4 +1,4 @@
-# Octop — 飞牛 FnOS 安装包
+# PAgent — 飞牛 FnOS 安装包
 
 本目录包含将 [TencentCloud/Octop](https://github.com/TencentCloud/Octop) 打包为飞牛 fnOS `.fpk` 安装包所需的全部文件，并附带自动同步上游 + 自动构建的 GitHub Actions。
 

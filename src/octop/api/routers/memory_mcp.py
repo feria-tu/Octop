@@ -337,7 +337,7 @@ class CodexModelChoice(BaseModel):
         if self.mode is None:
             self.mode = "octop" if self.model else "codex"
         if (self.mode == "octop") != bool(self.model):
-            raise ValueError("Only Octop extraction takes a model reference")
+            raise ValueError("Only PAgent extraction takes a model reference")
         return self
 
 

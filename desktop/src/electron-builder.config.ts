@@ -21,7 +21,7 @@ if (!/^\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?$/.test(electronVersion)) {
 const artifactName = process.env.OCTOP_PLATFORM
   ? `Octop-desktop-${process.env.OCTOP_PLATFORM}-${productVersion}.\${ext}`
   : `Octop-desktop-\${os}-\${arch}-\${version}.\${ext}`;
-const productName = "Octop";
+const productName = "PAgent";
 
 export default {
   extraMetadata: { version: electronVersion },
@@ -98,7 +98,7 @@ export default {
     executableName: "octop",
     icon: "resources/icon.png",
     category: "Utility",
-    maintainer: "Octop",
+    maintainer: "PAgent",
   },
   deb: {
     // package.json name is octop-desktop. fpm package names live on the target,

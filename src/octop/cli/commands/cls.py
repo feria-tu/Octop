@@ -29,11 +29,11 @@ def _msg(key: str, **values: object) -> str:
     envvar="OCTOP_SERVER_URL",
     default="http://127.0.0.1:8088",
     show_default=True,
-    help="Octop server URL (OCTOP_SERVER_URL).",
+    help="PAgent server URL (OCTOP_SERVER_URL).",
 )
 @click.pass_context
 def cls_group(ctx: click.Context, server_url: str) -> None:
-    """Manage Tencent Cloud CLS tracing on a running Octop server."""
+    """Manage Tencent Cloud CLS tracing on a running PAgent server."""
     ctx.obj = ctx.with_resource(
         httpx.Client(base_url=server_url, timeout=60.0, headers={"Accept-Language": _locale()})
     )

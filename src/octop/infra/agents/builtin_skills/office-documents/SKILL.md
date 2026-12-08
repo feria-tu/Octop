@@ -1,6 +1,6 @@
 ---
 name: office-documents
-description: Create, edit, inspect and render Word documents, Excel workbooks and PowerPoint presentations in this Octop workspace. 创建、检查、修改和渲染 Word、Excel、PowerPoint 文件。
+description: Create, edit, inspect and render Word documents, Excel workbooks and PowerPoint presentations in this PAgent workspace. 创建、检查、修改和渲染 Word、Excel、PowerPoint 文件。
 metadata:
   octop:
     emoji: "📑"
@@ -14,7 +14,7 @@ metadata:
 
 # Office documents
 
-Work inside `{{OCTOP_WORKSPACE}}` using the active expert's file and execution tools. Find uploaded originals under `inbound/`. Use a descriptive output filename and preserve the original when editing. Use the execution environment's Python with the Octop Office dependencies. Check the exact input and the intended output before reporting success.
+Work inside `{{OCTOP_WORKSPACE}}` using the active expert's file and execution tools. Find uploaded originals under `inbound/`. Use a descriptive output filename and preserve the original when editing. Use the execution environment's Python with the PAgent Office dependencies. Check the exact input and the intended output before reporting success.
 
 ## Requirements and fallback
 
@@ -43,6 +43,6 @@ Only when `--check` reports the renderer as available: for a visual check or whe
 python "{{OCTOP_BUILTIN_SKILLS}}/office-documents/scripts/render.py" "output/report.docx" "output/report-pages"
 ```
 
-Choose a new preview directory on each run. Its `document.pdf` and `page-*.png` files come from the saved Office file. Open the images and inspect tables, wrapping and overflows before handing over the finished file. If the command fails, report the missing renderer and keep document validation separate from a visual check. The Octop chat file preview also opens Word, Excel and PowerPoint files, so the user can look at the layout themselves.
+Choose a new preview directory on each run. Its `document.pdf` and `page-*.png` files come from the saved Office file. Open the images and inspect tables, wrapping and overflows before handing over the finished file. If the command fails, report the missing renderer and keep document validation separate from a visual check. The PAgent chat file preview also opens Word, Excel and PowerPoint files, so the user can look at the layout themselves.
 
 Use the platform's file delivery tool when available to attach the final workspace file to the conversation. Include preview images when requested.

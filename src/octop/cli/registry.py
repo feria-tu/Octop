@@ -5,7 +5,7 @@ from __future__ import annotations
 # command name -> (relative module path, attribute name, short help)
 COMMANDS: dict[str, tuple[str, str, str]] = {
     "memory": (".commands.memory", "memory", "Live memory maintenance (backup and slim)."),
-    "init": (".commands.init", "init", "Bootstrap an Octop server install."),
+    "init": (".commands.init", "init", "Bootstrap a PAgent server install."),
     "run": (".commands.run", "run", "Run octop-server in the foreground."),
     "service": (
         ".commands.service",
@@ -30,12 +30,12 @@ COMMANDS: dict[str, tuple[str, str, str]] = {
     ),
     "version": (".commands.version", "version", "Show the installed octop version."),
     "completion": (".commands.completion", "completion", "Shell completion utilities."),
-    "update": (".commands.update", "update", "Check for and install a newer Octop release."),
+    "update": (".commands.update", "update", "Check for and install a newer PAgent release."),
     "clean": (".commands.clean", "clean", "Remove CLI state or wipe all of ~/.octop."),
-    "backup": (".commands.backup", "backup", "Export and restore Octop backups."),
+    "backup": (".commands.backup", "backup", "Export and restore PAgent backups."),
     "doctor": (".commands.doctor", "doctor", "Offline health checks."),
-    "bridge": (".commands.bridge", "bridge", "Manage remote Octop bridge peers."),
-    "acp": (".commands.acp", "acp_cmd", "Run Octop agent as ACP server (stdio)."),
+    "bridge": (".commands.bridge", "bridge", "Manage remote PAgent bridge peers."),
+    "acp": (".commands.acp", "acp_cmd", "Run PAgent agent as ACP server (stdio)."),
     "plugin": (".commands.plugin", "plugin", "Install and manage plugins."),
     "cloud": (".commands.cloud", "cloud", "Tencent Cloud credential bridge (tccli import)."),
     "migrate": (

@@ -191,7 +191,7 @@ def review_turn(
         saved = json.loads(settings.get(key) or "{}")
         if not saved.get("model"):
             raise OctopError(
-                ErrorCode.FORBIDDEN, "Choose an Octop extraction model for this Codex token first"
+                ErrorCode.FORBIDDEN, "Choose a PAgent extraction model for this Codex token first"
             )
         user = server.user_manager.get_by_id(saved["user_id"])
         if user is None or not user_has_permission(user, "memory"):
