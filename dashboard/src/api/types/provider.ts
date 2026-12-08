@@ -170,7 +170,9 @@ export interface OllamaDownloadTaskResponse {
   result: OllamaModelResponse | null;
 }
 
-/* ---- Test search connectivity ---- */
+/* ---- Search provider settings & connectivity ---- */
+
+export type SearchProviderSettings = Record<string, string>;
 
 export interface TestSearchResponse {
   success: boolean;
@@ -179,5 +181,5 @@ export interface TestSearchResponse {
   result_count?: number;
   message?: string;
   error?: string;
-  error_type?: string; // "auth_error" | "timeout" | "network_error" | "invalid_config" | "unknown"
+  error_type?: string; // "auth_error" | "insufficient_balance" | "rate_limit" | "timeout" | "network_error" | "invalid_config" | "unknown"
 }

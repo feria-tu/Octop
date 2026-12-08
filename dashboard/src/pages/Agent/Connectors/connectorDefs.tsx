@@ -7,25 +7,21 @@ import styles from "./index.module.less";
 export const MAIL_PROVIDERS = [
   {
     id: "qq",
-    label: "QQ 邮箱",
     guideUrl: "https://mail.qq.com/",
     emailPlaceholder: "you@qq.com",
   },
   {
     id: "netease",
-    label: "网易邮箱",
     guideUrl: "https://mail.163.com/",
     emailPlaceholder: "you@163.com / you@126.com",
   },
   {
     id: "gmail",
-    label: "Gmail",
     guideUrl: "https://mail.google.com/",
     emailPlaceholder: "you@gmail.com",
   },
   {
     id: "custom",
-    label: "其他",
     guideUrl: null,
     emailPlaceholder: "you@example.com",
   },
@@ -38,6 +34,12 @@ export const INLINE_CREDENTIAL_GUIDE_KINDS = new Set(["qq-mail"]);
 
 /** Connectors with a top auth button — hide redundant links under form fields. */
 export const HIDE_INLINE_FIELD_GUIDE_KINDS = new Set([
+  "github",
+  "gitea",
+  "cnb",
+  "kdocs",
+  "eastmoney-mxds",
+  "wps-knowledgebase",
   "tencent-ima",
   "tencent-lexiang",
   "tencent-meeting",
@@ -73,18 +75,25 @@ export function ConnectorLogo({
     const Icon = kind === "agently-cli" ? Mail : Cable;
     return (
       <Icon
-        size={size}
+        size={size >= 40 ? 26 : size}
         className={styles.connectorMcpFallbackIcon}
         aria-hidden
       />
     );
   }
+  const fillSlot = size >= 40;
   return (
     <img
       src={src}
       alt=""
       className={styles.connectorLogo}
-      style={{ width: size, height: size }}
+      style={{
+        width: fillSlot ? "100%" : size,
+        height: fillSlot ? "100%" : size,
+        display: "block",
+        borderRadius: fillSlot ? "inherit" : undefined,
+        objectFit: "contain",
+      }}
       draggable={false}
     />
   );

@@ -57,6 +57,7 @@
 | `infra/bridge/router.py` | 本机侧：目标为 `bridge:*`（或显式 connection 上下文）时改走隧道 |
 | `infra/bridge/chat_bridge.py` | 远程对话：本机 chat WS ↔ 桥上对端 turn 流 |
 | `api/routers/bridge.py` | 连接管理 HTTP（探测/添加/列表/删除/连接/改名）；Dashboard 入口在 **设置 → 远程桥接**（`/bridge`，知识库下方） |
+| `cli/commands/bridge.py` | 同一套管理面的 CLI：`octop bridge`（list/get/probe/create/patch/delete/connect/disconnect/agents） |
 
 ### 探测（probe，不落库）
 
@@ -167,7 +168,11 @@
 - 对话列表与历史：本机 API → 隧道 → 对端现有 history API。
 - 对称：云端聊本地专家时，权威在本地。
 
-### 6.4 附件
+### 6.4 本地目录
+
+只有首次创建对端会话时，发起侧才能选择执行环境，选定后这条会话不再改。已有会话的输入框会一直显示当前执行位置：本地是完整目录，云端是对端工作区。忙时插话沿用同一个选择。云端保持现状：文件工具仍打在专家自己的工作区。本地则要在这台 Octop 上点选一个已有目录，不用手填路径。默认目录与创建专家时的 `default_agent_workspace_dir` 相同，按钮上显示路径的最后两级。之后每一轮专家的 `ls` / `read_file` / `write_file` / `edit_file` / `glob` / `grep` / `delete` / `execute` / `send_file_to_user` 都改绑到该目录，经 Bridge WebSocket 回调执行，工具名与团队派工覆盖相同。技能、记忆和连接器仍在专家侧。托管专家同样只加一个 `octop-team-workspace` MCP。运行器自带的写文件和 shell 会被拒绝；如果仍执行了，结果标成写在运行器自己的工作区。目录不存在或不是绝对路径时，这一轮直接失败。
+
+### 6.5 附件
 
 - 前端仍 `POST` 本机 `/api/agents/bridge:…/upload`。
 - 本机隧道转发对端同名 upload，文件落入对端 `inbound/`。
@@ -211,6 +216,7 @@
 |------|------|
 | 包 | `octop.infra.bridge` |
 | HTTP 管理 API | `/api/bridge/...` |
+| CLI | `octop bridge`（与 Dashboard 对端管理同一套 `BridgeManager`） |
 | 远程 agent id | `bridge:{connection_id}:{remote_agent_id}` |
 | 表 | `bridge_connections` |
 | 产品文案 | 「远程节点」/ Bridge（中英文另定） |

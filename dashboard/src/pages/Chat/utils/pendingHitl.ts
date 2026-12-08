@@ -42,6 +42,7 @@ export function hasPendingHitl(messages: ChatMessage[]): boolean {
 export type PendingApproval = {
   messageId: string;
   actions: HitlActionRequest[];
+  pendingId?: string;
 };
 
 /** Latest pending tool-approval card, if any (questions are excluded). */
@@ -62,6 +63,7 @@ export function findPendingApproval(
     return {
       messageId: message.id,
       actions: hitl.action_requests,
+      ...(hitl.pending_id ? { pendingId: hitl.pending_id } : {}),
     };
   }
   return null;
@@ -125,13 +127,11 @@ export function findPendingAsk(messages: ChatMessage[]): PendingAsk | null {
       continue;
     }
     const questions = extractAskQuestions(hitl.action_requests);
-    if (questions.length > 0) {
-      return {
-        messageId: message.id,
-        actions: hitl.action_requests,
-        questions,
-      };
-    }
+    return {
+      messageId: message.id,
+      actions: hitl.action_requests,
+      questions,
+    };
   }
   return null;
 }

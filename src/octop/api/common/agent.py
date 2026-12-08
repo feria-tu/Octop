@@ -5,16 +5,17 @@ from __future__ import annotations
 from typing import Any
 
 from octop.infra.errors import ErrorCode, OctopError
+from octop.infra.users.access import (
+    agent_is_shared as agent_is_shared,  # re-exported for routers/tests
+)
+from octop.infra.users.access import (
+    user_may_access_agent,
+)
+from octop.infra.users.access import (
+    user_owns_agent as user_owns_agent,  # re-exported for routers/tests
+)
 from octop.infra.users.enterprise import runtime_access
 from octop.infra.users.enterprise_access import agent_access_policy
-
-
-def agent_is_shared(row: Any) -> bool:
-    return int(getattr(row, "is_shared", 0) or 0) == 1
-
-
-def user_owns_agent(row: Any, user: Any) -> bool:
-    return row.user_id is not None and row.user_id == user.id
 
 
 def assert_agent_owner(row: Any, user: Any) -> None:
@@ -23,14 +24,17 @@ def assert_agent_owner(row: Any, user: Any) -> None:
         raise OctopError(ErrorCode.FORBIDDEN, "agent not owned by user")
 
 
-def _user_may_access(row: Any, user: Any) -> bool:
-    if getattr(row, "enterprise_kind", "legacy") == "runtime":
+def _user_may_access(row: Any, user: Any, *, repos: Any | None = None) -> bool:
+    kind = getattr(row, "enterprise_kind", "legacy")
+    if kind == "runtime":
         return runtime_access.get() == (row.agent_id, user.id)
-    return agent_access_policy(row, user).can_use
+    if kind in {"personal", "department"}:
+        return agent_access_policy(row, user).can_use
+    return user_may_access_agent(row, user, repos=repos)
 
 
-def assert_agent_access_row(row: Any, user: Any) -> None:
-    if not _user_may_access(row, user):
+def assert_agent_access_row(row: Any, user: Any, *, repos: Any | None = None) -> None:
+    if not _user_may_access(row, user, repos=repos):
         raise OctopError(ErrorCode.FORBIDDEN, "agent not accessible to user")
 
 
@@ -63,7 +67,8 @@ def require_agent_row(
         if row.user_id is not None and row.user_id != as_user:
             raise OctopError(ErrorCode.FORBIDDEN, "agent not owned by as_user")
     else:
-        assert_agent_access_row(row, user)
+        repos = getattr(getattr(server, "services", None), "repos", None)
+        assert_agent_access_row(row, user, repos=repos)
     return row
 
 
@@ -77,6 +82,34 @@ def require_agent_owner_row(
     """Load an agent row and require owner-level access."""
     row = require_agent_row(agent_id, user=user, as_user=as_user, server=server)
     assert_agent_owner(row, user)
+    return row
+
+
+async def apply_agent_audience(
+    server: Any,
+    agent_id: str,
+    *,
+    visibility: str | None,
+    group_ids: list[str] | None,
+    shared: bool | None,
+) -> Any:
+    """Persist who may use an expert. ``visibility`` overrides ``shared``.
+
+    Callers must validate ``visibility`` before creating the row when a failed
+    group choice should not leave a new expert behind.
+    """
+    from octop.infra.users.groups import RESOURCE_EXPERT, GroupAccess  # noqa: PLC0415
+
+    access = GroupAccess(server.services.repos)
+    registry = server.app_runtime.agent_registry
+    if visibility is not None:
+        access.validate_visibility(visibility, group_ids)
+        row = await registry.set_shared(agent_id, visibility != "owner")
+        access.set_visibility(RESOURCE_EXPERT, agent_id, visibility, group_ids)
+        return row
+    flag = bool(shared)
+    row = await registry.set_shared(agent_id, flag)
+    access.set_visibility(RESOURCE_EXPERT, agent_id, "all" if flag else "owner", [])
     return row
 
 

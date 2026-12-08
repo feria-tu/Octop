@@ -1,7 +1,7 @@
 /* ===================================================================
    Octop Design System v3 – CSS Custom Properties
    Default brand: Soft Blue #3B82B8
-   Palettes via html[data-palette="rose|tech|indigo|teal|violet|emerald|amber|slate"]
+   Palettes via html[data-palette="rose|crimson|tech|indigo|teal|violet|emerald|slate"]
    Mode via html[data-theme="light|dark"]
    =================================================================== */
 
@@ -13,7 +13,8 @@ html[data-theme="light"] {
   --fn-bg-secondary: #f7f8fa;
   --fn-bg-tertiary: #f0f1f3;
   --fn-bg-elevated: #ffffff;
-  --fn-bg-layout: #f5f6f8;
+  --fn-bg-modal: #ffffff;
+  --fn-bg-layout: #ffffff;
   --fn-bg-container: #ffffff;
   --fn-bg-hover: rgba(59, 130, 184, 0.04);
   --fn-bg-active: rgba(59, 130, 184, 0.08);
@@ -27,9 +28,9 @@ html[data-theme="light"] {
   --fn-bg-warning-light: #fffbeb;
   --fn-bg-info-light: #eff6ff;
   --fn-bg-glass: rgba(255, 255, 255, 0.8);
-  --fn-bg-sidebar: #ffffff;
+  --fn-bg-sidebar: #f9f9f9;
   --fn-bg-base: #ffffff;
-  --fn-bg-page: #f5f6f8;
+  --fn-bg-page: #ffffff;
   --fn-bg-quaternary: rgba(0, 0, 0, 0.03);
   --fn-bg-subtle: #f3f4f6;
   --fn-bg-secondary-hover: #f0f1f3;
@@ -44,6 +45,11 @@ html[data-theme="light"] {
   --fn-text-secondary: #4b5563;
   --fn-text-tertiary: #9ca3af;
   --fn-text-quaternary: #d1d5db;
+  /* Tab labels: idle / selected (spec: #000 70% / #000 90%) */
+  --fn-tab-text: rgba(0, 0, 0, 0.7);
+  --fn-tab-text-active: rgba(0, 0, 0, 0.9);
+  /* Tab ink bar / active underline (matches antd inkBarColor) */
+  --fn-tab-ink: #000000;
   --fn-text-placeholder: #c0c5ce;
   --fn-text-disabled: #d1d5db;
   --fn-text-inverse: #ffffff;
@@ -71,6 +77,8 @@ html[data-theme="light"] {
   --fn-color-brand: #3b82b8;
   --fn-color-brand-hover: #3273a5;
   --fn-color-brand-soft: #3273a5;
+  /* Text/icon on solid brand fills (pills, switches). */
+  --fn-on-brand: #ffffff;
   --fn-accent: var(--fn-color-brand);
   --fn-primary: var(--fn-color-brand);
   --fn-primary-bg: color-mix(in srgb, var(--fn-color-brand) 12%, transparent);
@@ -121,6 +129,16 @@ html[data-theme="light"] {
   --fn-color-file-ppt: #ef4444;
   --fn-color-file-image: #ec4899;
 
+  /* ---- Agent runtime pills (Experts / Admin) ---- */
+  --fn-agent-state-running-fg: #088f50;
+  --fn-agent-state-running-bg: #e7f8f0;
+  --fn-agent-state-transient-fg: #1a73e8;
+  --fn-agent-state-transient-bg: #e8f0fe;
+  --fn-agent-state-failed-fg: #d93026;
+  --fn-agent-state-failed-bg: #fdecec;
+  --fn-agent-state-stopped-fg: rgba(0, 0, 0, 0.6);
+  --fn-agent-state-stopped-bg: rgba(0, 0, 0, 0.04);
+
   /* ---- Tags ---- */
   --fn-tag-local-bg: #eff6ff;
   --fn-tag-local-text: #3b82f6;
@@ -156,7 +174,18 @@ html[data-theme="light"] {
 
   /* ---- Sidebar ---- */
   --fn-sidebar-width: 240px;
-  --fn-sidebar-bg: #ffffff;
+  --fn-sidebar-bg: #f9f9f9;
+  --fn-btn-solid-bg: #000000;
+  --fn-btn-solid-bg-hover: rgba(0, 0, 0, 0.8);
+  --fn-btn-solid-text: #ffffff;
+  --fn-btn-outline-bg: #ffffff;
+  --fn-btn-outline-bg-hover: #f9f9f9;
+  --fn-btn-outline-text: rgba(0, 0, 0, 0.7);
+  --fn-btn-outline-border: rgba(0, 0, 0, 0.08);
+  --fn-card-border-subtle: rgba(0, 0, 0, 0.08);
+  --fn-card-hover-bg: #f9f9f9;
+  --fn-card-desc-text: rgba(0, 0, 0, 0.5);
+  --fn-sidebar-item-text: rgba(0, 0, 0, 0.65);
   --fn-sidebar-border: #ebebeb;
   --fn-sidebar-item-hover: #f5f5f5;
   --fn-sidebar-item-active-bg: #e8f4fc;
@@ -170,7 +199,7 @@ html[data-theme="light"] {
   --fn-header-blur: 0px;
 
   /* Chat conversation title + dock (browser/file) chrome — keep in sync */
-  --fn-chat-chrome-height: 57px;
+  --fn-chat-chrome-height: 58px;
   /* Shared divider for title-bar horizontals and panel verticals */
   --fn-chat-divider: var(--fn-border-primary);
   --fn-chat-chrome-divider-inset: 8px;
@@ -197,6 +226,7 @@ html[data-theme="dark"] {
   --fn-bg-secondary: #1a1a1a;
   --fn-bg-tertiary: #222222;
   --fn-bg-elevated: #1e1e1e;
+  --fn-bg-modal: #1a1c28;
   --fn-bg-layout: #0e0e0e;
   --fn-bg-container: #141414;
   --fn-bg-hover: rgba(59, 130, 184, 0.08);
@@ -228,6 +258,10 @@ html[data-theme="dark"] {
   --fn-text-secondary: rgba(255, 255, 255, 0.6);
   --fn-text-tertiary: rgba(255, 255, 255, 0.35);
   --fn-text-quaternary: rgba(255, 255, 255, 0.2);
+  /* Tab labels: idle / selected (dark counterparts of the light spec) */
+  --fn-tab-text: rgba(255, 255, 255, 0.7);
+  --fn-tab-text-active: rgba(255, 255, 255, 0.9);
+  --fn-tab-ink: #ffffff;
   --fn-text-placeholder: rgba(255, 255, 255, 0.16);
   --fn-text-disabled: rgba(255, 255, 255, 0.16);
   --fn-text-inverse: #0e0e0e;
@@ -255,6 +289,8 @@ html[data-theme="dark"] {
   --fn-color-brand: #8cc8ee;
   --fn-color-brand-hover: #3b82b8;
   --fn-color-brand-soft: #3b82b8;
+  /* Text/icon on solid brand fills (pills, switches). */
+  --fn-on-brand: #0a0a0a;
   --fn-accent: var(--fn-color-brand);
   --fn-primary: var(--fn-color-brand);
   --fn-primary-bg: color-mix(in srgb, var(--fn-color-brand) 16%, transparent);
@@ -305,6 +341,16 @@ html[data-theme="dark"] {
   --fn-color-file-ppt: #f87171;
   --fn-color-file-image: #f472b6;
 
+  /* ---- Agent runtime pills (Experts / Admin) ---- */
+  --fn-agent-state-running-fg: #34d399;
+  --fn-agent-state-running-bg: rgba(52, 211, 153, 0.16);
+  --fn-agent-state-transient-fg: #60a5fa;
+  --fn-agent-state-transient-bg: rgba(96, 165, 250, 0.16);
+  --fn-agent-state-failed-fg: #f87171;
+  --fn-agent-state-failed-bg: rgba(248, 113, 113, 0.16);
+  --fn-agent-state-stopped-fg: rgba(255, 255, 255, 0.65);
+  --fn-agent-state-stopped-bg: rgba(255, 255, 255, 0.08);
+
   /* ---- Tags ---- */
   --fn-tag-local-bg: rgba(59, 130, 246, 0.1);
   --fn-tag-local-text: #60a5fa;
@@ -338,6 +384,18 @@ html[data-theme="dark"] {
   /* ---- Sidebar ---- */
   --fn-sidebar-width: 240px;
   --fn-sidebar-bg: #141414;
+  /* Soft off-white — pure #fff primary blocks glare on dark surfaces. */
+  --fn-btn-solid-bg: #e8e8ed;
+  --fn-btn-solid-bg-hover: #f3f3f7;
+  --fn-btn-solid-text: #0a0a0a;
+  --fn-btn-outline-bg: transparent;
+  --fn-btn-outline-bg-hover: rgba(255, 255, 255, 0.06);
+  --fn-btn-outline-text: rgba(255, 255, 255, 0.7);
+  --fn-btn-outline-border: rgba(255, 255, 255, 0.12);
+  --fn-card-border-subtle: rgba(255, 255, 255, 0.08);
+  --fn-card-hover-bg: rgba(255, 255, 255, 0.04);
+  --fn-card-desc-text: rgba(255, 255, 255, 0.5);
+  --fn-sidebar-item-text: rgba(255, 255, 255, 0.65);
   --fn-sidebar-border: rgba(255, 255, 255, 0.06);
   --fn-sidebar-item-hover: rgba(255, 255, 255, 0.05);
   --fn-sidebar-item-active-bg: rgba(59, 130, 184, 0.14);
@@ -349,7 +407,7 @@ html[data-theme="dark"] {
   --fn-header-height: 56px;
   --fn-header-bg: #0e0e0e;
   --fn-header-blur: 0px;
-  --fn-chat-chrome-height: 57px;
+  --fn-chat-chrome-height: 58px;
   --fn-chat-divider: var(--fn-border-primary);
   --fn-chat-chrome-divider-inset: 8px;
   --fn-chat-dock-divider-inset-left: 4px;
@@ -417,6 +475,7 @@ html[data-palette="tech"][data-theme="dark"] {
   --fn-logo-color: #7b9bfc;
   --fn-border-focus: #7b9bfc;
   --fn-color-brand: #3a5fe0;
+  --fn-on-brand: #ffffff;
   --fn-color-brand-hover: #2e4fd4;
   --fn-color-brand-soft: #2e4fd4;
   --fn-color-brand-bg: rgba(75, 116, 250, 0.14);
@@ -488,6 +547,7 @@ html[data-palette="indigo"][data-theme="dark"] {
   --fn-logo-color: #818cf8;
   --fn-border-focus: #818cf8;
   --fn-color-brand: #4f46e5;
+  --fn-on-brand: #ffffff;
   --fn-color-brand-hover: #4338ca;
   --fn-color-brand-soft: #4338ca;
   --fn-color-brand-bg: rgba(99, 102, 241, 0.14);
@@ -559,6 +619,7 @@ html[data-palette="teal"][data-theme="dark"] {
   --fn-logo-color: #2dd4bf;
   --fn-border-focus: #2dd4bf;
   --fn-color-brand: #0f766e;
+  --fn-on-brand: #ffffff;
   --fn-color-brand-hover: #115e59;
   --fn-color-brand-soft: #115e59;
   --fn-color-brand-bg: rgba(13, 148, 136, 0.14);
@@ -630,6 +691,7 @@ html[data-palette="violet"][data-theme="dark"] {
   --fn-logo-color: #a78bfa;
   --fn-border-focus: #a78bfa;
   --fn-color-brand: #7c3aed;
+  --fn-on-brand: #ffffff;
   --fn-color-brand-hover: #6d28d9;
   --fn-color-brand-soft: #6d28d9;
   --fn-color-brand-bg: rgba(124, 58, 237, 0.14);
@@ -701,6 +763,7 @@ html[data-palette="emerald"][data-theme="dark"] {
   --fn-logo-color: #34d399;
   --fn-border-focus: #34d399;
   --fn-color-brand: #047857;
+  --fn-on-brand: #ffffff;
   --fn-color-brand-hover: #065f46;
   --fn-color-brand-soft: #065f46;
   --fn-color-brand-bg: rgba(16, 185, 129, 0.14);
@@ -728,75 +791,76 @@ html[data-palette="emerald"][data-theme="dark"] {
   --fn-sidebar-item-active-text: #34d399;
 }
 
-/* ---------- AMBER (#F59E0B) ---------- */
-html[data-palette="amber"]:not([data-theme="dark"]) {
-  --fn-bg-hover: rgba(245, 158, 11, 0.04);
-  --fn-bg-active: rgba(245, 158, 11, 0.08);
-  --fn-bg-selected: rgba(245, 158, 11, 0.06);
-  --fn-text-brand: #b45309;
-  --fn-logo-color: #b45309;
-  --fn-border-focus: #b45309;
-  --fn-color-brand: #b45309;
-  --fn-color-brand-hover: #92400e;
-  --fn-color-brand-soft: #92400e;
-  --fn-color-brand-bg: rgba(245, 158, 11, 0.06);
-  --fn-color-brand-light: #fffbeb;
-  --fn-color-brand-shadow: rgba(245, 158, 11, 0.15);
-  --fn-color-brand-glow: rgba(245, 158, 11, 0.08);
+/* ---------- CRIMSON (#E85D75) ---------- */
+html[data-palette="crimson"]:not([data-theme="dark"]) {
+  --fn-bg-hover: rgba(232, 93, 117, 0.04);
+  --fn-bg-active: rgba(232, 93, 117, 0.08);
+  --fn-bg-selected: rgba(232, 93, 117, 0.06);
+  --fn-text-brand: #e85d75;
+  --fn-logo-color: #e85d75;
+  --fn-border-focus: #e85d75;
+  --fn-color-brand: #e85d75;
+  --fn-color-brand-hover: #d14a62;
+  --fn-color-brand-soft: #c9435c;
+  --fn-color-brand-bg: rgba(232, 93, 117, 0.06);
+  --fn-color-brand-light: #fef1f3;
+  --fn-color-brand-shadow: rgba(232, 93, 117, 0.15);
+  --fn-color-brand-glow: rgba(232, 93, 117, 0.08);
   --fn-assistant-bubble-bg-gradient: linear-gradient(
     135deg,
-    rgba(255, 251, 235, 0.7) 0%,
+    rgba(254, 241, 243, 0.7) 0%,
     rgba(255, 255, 255, 0.35) 50%,
-    rgba(254, 243, 199, 0.45) 100%
+    rgba(252, 231, 235, 0.45) 100%
   );
-  --fn-assistant-bubble-border: rgba(245, 158, 11, 0.14);
-  --fn-assistant-glow-color: 245, 158, 11;
-  --fn-tag-channel-text: #b45309;
-  --fn-shadow-brand: 0 4px 14px rgba(245, 158, 11, 0.18);
-  --fn-shadow-brand-lg: 0 8px 24px rgba(245, 158, 11, 0.24);
-  --fn-row-selected-bg: rgba(245, 158, 11, 0.05);
-  --fn-row-selected-hover: rgba(245, 158, 11, 0.09);
-  --fn-row-selected-alt-bg: rgba(245, 158, 11, 0.04);
-  --fn-row-selected-alt-hover: rgba(245, 158, 11, 0.08);
-  --fn-row-selected-border: #b45309;
-  --fn-sidebar-item-active-bg: #fffbeb;
-  --fn-sidebar-item-active: rgba(245, 158, 11, 0.08);
-  --fn-sidebar-item-active-text: #b45309;
+  --fn-assistant-bubble-border: rgba(232, 93, 117, 0.14);
+  --fn-assistant-glow-color: 232, 93, 117;
+  --fn-tag-channel-text: #e85d75;
+  --fn-shadow-brand: 0 4px 14px rgba(232, 93, 117, 0.18);
+  --fn-shadow-brand-lg: 0 8px 24px rgba(232, 93, 117, 0.24);
+  --fn-row-selected-bg: rgba(232, 93, 117, 0.05);
+  --fn-row-selected-hover: rgba(232, 93, 117, 0.09);
+  --fn-row-selected-alt-bg: rgba(232, 93, 117, 0.04);
+  --fn-row-selected-alt-hover: rgba(232, 93, 117, 0.08);
+  --fn-row-selected-border: #e85d75;
+  --fn-sidebar-item-active-bg: #fef1f3;
+  --fn-sidebar-item-active: rgba(232, 93, 117, 0.08);
+  --fn-sidebar-item-active-text: #e85d75;
 }
 
-html[data-palette="amber"][data-theme="dark"] {
-  --fn-bg-hover: rgba(245, 158, 11, 0.1);
-  --fn-bg-active: rgba(245, 158, 11, 0.16);
-  --fn-bg-selected: rgba(245, 158, 11, 0.12);
-  --fn-text-brand: #fbbf24;
-  --fn-logo-color: #fbbf24;
-  --fn-border-focus: #fbbf24;
-  --fn-color-brand: #b45309;
-  --fn-color-brand-hover: #92400e;
-  --fn-color-brand-soft: #92400e;
-  --fn-color-brand-bg: rgba(245, 158, 11, 0.14);
-  --fn-color-brand-light: rgba(245, 158, 11, 0.18);
-  --fn-color-brand-shadow: rgba(245, 158, 11, 0.28);
-  --fn-color-brand-glow: rgba(245, 158, 11, 0.1);
+html[data-palette="crimson"][data-theme="dark"] {
+  --fn-bg-hover: rgba(232, 93, 117, 0.1);
+  --fn-bg-active: rgba(232, 93, 117, 0.16);
+  --fn-bg-selected: rgba(232, 93, 117, 0.12);
+  --fn-text-brand: #f48a9b;
+  --fn-logo-color: #f48a9b;
+  --fn-border-focus: #f48a9b;
+  --fn-color-brand: #e85d75;
+  --fn-on-brand: #ffffff;
+  --fn-color-brand-hover: #d14a62;
+  --fn-color-brand-soft: #c9435c;
+  --fn-color-brand-bg: rgba(232, 93, 117, 0.14);
+  --fn-color-brand-light: rgba(232, 93, 117, 0.18);
+  --fn-color-brand-shadow: rgba(232, 93, 117, 0.28);
+  --fn-color-brand-glow: rgba(232, 93, 117, 0.1);
   --fn-assistant-bubble-bg-gradient: linear-gradient(
     135deg,
-    rgba(251, 191, 36, 0.12) 0%,
+    rgba(244, 138, 155, 0.12) 0%,
     rgba(255, 255, 255, 0.04) 50%,
-    rgba(251, 191, 36, 0.08) 100%
+    rgba(244, 138, 155, 0.08) 100%
   );
-  --fn-assistant-bubble-border: rgba(251, 191, 36, 0.16);
-  --fn-assistant-glow-color: 251, 191, 36;
-  --fn-tag-channel-text: #fbbf24;
-  --fn-shadow-brand: 0 4px 14px rgba(245, 158, 11, 0.24);
-  --fn-shadow-brand-lg: 0 8px 24px rgba(245, 158, 11, 0.32);
-  --fn-row-selected-bg: rgba(245, 158, 11, 0.12);
-  --fn-row-selected-hover: rgba(245, 158, 11, 0.18);
-  --fn-row-selected-alt-bg: rgba(245, 158, 11, 0.1);
-  --fn-row-selected-alt-hover: rgba(245, 158, 11, 0.15);
-  --fn-row-selected-border: #fbbf24;
-  --fn-sidebar-item-active-bg: rgba(245, 158, 11, 0.16);
-  --fn-sidebar-item-active: rgba(245, 158, 11, 0.16);
-  --fn-sidebar-item-active-text: #fbbf24;
+  --fn-assistant-bubble-border: rgba(244, 138, 155, 0.16);
+  --fn-assistant-glow-color: 244, 138, 155;
+  --fn-tag-channel-text: #f48a9b;
+  --fn-shadow-brand: 0 4px 14px rgba(232, 93, 117, 0.24);
+  --fn-shadow-brand-lg: 0 8px 24px rgba(232, 93, 117, 0.32);
+  --fn-row-selected-bg: rgba(232, 93, 117, 0.12);
+  --fn-row-selected-hover: rgba(232, 93, 117, 0.18);
+  --fn-row-selected-alt-bg: rgba(232, 93, 117, 0.1);
+  --fn-row-selected-alt-hover: rgba(232, 93, 117, 0.15);
+  --fn-row-selected-border: #f48a9b;
+  --fn-sidebar-item-active-bg: rgba(232, 93, 117, 0.16);
+  --fn-sidebar-item-active: rgba(232, 93, 117, 0.16);
+  --fn-sidebar-item-active-text: #f48a9b;
 }
 
 /* ---------- SLATE (#64748B) ---------- */
@@ -843,6 +907,7 @@ html[data-palette="slate"][data-theme="dark"] {
   --fn-logo-color: #94a3b8;
   --fn-border-focus: #94a3b8;
   --fn-color-brand: #475569;
+  --fn-on-brand: #ffffff;
   --fn-color-brand-hover: #334155;
   --fn-color-brand-soft: #334155;
   --fn-color-brand-bg: rgba(148, 163, 184, 0.14);
@@ -885,7 +950,14 @@ html[data-theme="dark"] body {
 }
 
 /* ---- Smooth selection ---- */
+/* Soft brand wash — solid `--fn-color-brand` (black default) reads as a
+   heavy black block. Keep text color so contrast stays natural. */
 ::selection {
-  background: var(--fn-color-brand);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--fn-color-brand) 18%, transparent);
+  color: inherit;
+}
+
+::-moz-selection {
+  background: color-mix(in srgb, var(--fn-color-brand) 18%, transparent);
+  color: inherit;
 }

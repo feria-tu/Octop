@@ -1,12 +1,13 @@
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { IdCard, Network, Users } from "lucide-react";
+import { Navigate, useSearchParams } from "react-router-dom";
+import { Network } from "lucide-react";
 import PageShell from "../../../layouts/PageShell";
 import TabBar, { type TabBarItem } from "../../../components/TabLabel/TabBar";
-import { TAB_ICON_SIZE } from "../../../components/TabLabel";
 import { TabPanelHeader } from "../../Settings/AdvancedSettings/TabPanelHeader";
 import RolesPanel from "./RolesPanel";
 import DepartmentsPanel from "./DepartmentsPanel";
+import GroupsPanel from "./GroupsPanel";
 import UsersListPanel from "./UsersListPanel";
 import SsoPanel from "./SsoPanel";
 import LdapPanel from "./LdapPanel";
@@ -25,6 +26,7 @@ type TabKey =
   | "local"
   | "roles"
   | "departments"
+  | "groups"
   | OauthAppKind
   | "oidc"
   | "ldap";
@@ -35,50 +37,26 @@ const OAUTH_BRAND_ICONS: Record<OauthAppKind, string> = {
   dingtalk: dingtalkIcon,
 };
 
-function BrandTabIcon({
-  src,
-  size = TAB_ICON_SIZE,
-}: {
-  src: string;
-  size?: number;
-}) {
+function BrandPanelIcon({ src, size = 22 }: { src: string; size?: number }) {
   return <img src={src} alt="" width={size} height={size} draggable={false} />;
 }
 
 const TABS: TabBarItem<TabKey>[] = [
-  { key: "local", labelKey: "adminUsers.tabLocal", icon: Users },
-  { key: "roles", labelKey: "adminUsers.tabRoles", icon: IdCard },
-  { key: "departments", labelKey: "enterprise.departments", icon: Network },
-  {
-    key: "feishu",
-    labelKey: "adminUsers.tabFeishu",
-    icon: <BrandTabIcon src={feishuIcon} />,
-  },
-  {
-    key: "wecom",
-    labelKey: "adminUsers.tabWecom",
-    icon: <BrandTabIcon src={wecomIcon} />,
-  },
-  {
-    key: "dingtalk",
-    labelKey: "adminUsers.tabDingtalk",
-    icon: <BrandTabIcon src={dingtalkIcon} />,
-  },
-  {
-    key: "oidc",
-    labelKey: "adminUsers.tabOidc",
-    icon: <BrandTabIcon src={openidIcon} />,
-  },
-  {
-    key: "ldap",
-    labelKey: "adminUsers.tabLdap",
-    icon: Network,
-  },
+  { key: "local", labelKey: "adminUsers.tabLocal" },
+  { key: "roles", labelKey: "adminUsers.tabRoles" },
+  { key: "departments", labelKey: "enterprise.departments" },
+  { key: "groups", labelKey: "adminUsers.tabGroups" },
+  { key: "feishu", labelKey: "adminUsers.tabFeishu" },
+  { key: "wecom", labelKey: "adminUsers.tabWecom" },
+  { key: "dingtalk", labelKey: "adminUsers.tabDingtalk" },
+  { key: "oidc", labelKey: "adminUsers.tabOidc" },
+  { key: "ldap", labelKey: "adminUsers.tabLdap" },
 ];
 
 function parseTab(raw: string | null): TabKey {
   if (raw === "roles") return "roles";
   if (raw === "departments") return "departments";
+  if (raw === "groups") return "groups";
   if (
     raw === "feishu" ||
     raw === "wecom" ||
@@ -104,7 +82,7 @@ function OauthTabPanel({ kind }: { kind: OauthAppKind }) {
   return (
     <div className={styles.ssoPanel}>
       <TabPanelHeader
-        icon={<BrandTabIcon src={OAUTH_BRAND_ICONS[kind]} size={22} />}
+        icon={<BrandPanelIcon src={OAUTH_BRAND_ICONS[kind]} />}
         title={t(provider.titleKey)}
         description={t(provider.descKey)}
       />
@@ -114,6 +92,14 @@ function OauthTabPanel({ kind }: { kind: OauthAppKind }) {
 }
 
 export default function AdminUsersPage() {
+  const [searchParams] = useSearchParams();
+  if (searchParams.get("tab") === "config") {
+    return <Navigate to="/admin/advanced?tab=config" replace />;
+  }
+  return <AdminUsersPageBody />;
+}
+
+function AdminUsersPageBody() {
   const { t } = useTranslation();
   const { allowedTabs, activeTab, forbidden, selectTab } = useGatedSearchTabs({
     tabs: TABS,
@@ -125,14 +111,17 @@ export default function AdminUsersPage() {
   if (forbidden) return <ForbiddenPage />;
 
   let body: ReactNode = <UsersListPanel />;
-  if (activeTab === "departments") body = <DepartmentsPanel />;
-  if (activeTab === "roles") {
+  if (activeTab === "departments") {
+    body = <DepartmentsPanel />;
+  } else if (activeTab === "roles") {
     body = <RolesPanel />;
+  } else if (activeTab === "groups") {
+    body = <GroupsPanel />;
   } else if (activeTab === "oidc") {
     body = (
       <div className={styles.ssoPanel}>
         <TabPanelHeader
-          icon={<BrandTabIcon src={openidIcon} size={22} />}
+          icon={<BrandPanelIcon src={openidIcon} />}
           title={t("adminSso.oidcTitle")}
           description={t("adminSso.oidcDesc")}
         />
@@ -163,7 +152,12 @@ export default function AdminUsersPage() {
       title={t("pageShell.adminUsers.title")}
       subtitle={t("pageShell.adminUsers.subtitle")}
       tabBar={
-        <TabBar tabs={allowedTabs} activeKey={activeTab} onChange={selectTab} />
+        <TabBar
+          plain
+          tabs={allowedTabs}
+          activeKey={activeTab}
+          onChange={selectTab}
+        />
       }
     >
       {body}
