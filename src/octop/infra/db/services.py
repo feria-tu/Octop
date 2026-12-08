@@ -29,8 +29,8 @@ from octop.infra.db.repos.proactive_care_config import ProactiveCareConfigRepo
 from octop.infra.db.repos.profile_avatars import ProfileAvatarRepo
 from octop.infra.db.repos.providers import ProviderRepo
 from octop.infra.db.repos.published_experts import PublishedExpertRepo
-from octop.infra.db.repos.runs import RunRepo
 from octop.infra.db.repos.resource_group_grants import ResourceGroupGrantRepo
+from octop.infra.db.repos.runs import RunRepo
 from octop.infra.db.repos.secrets import SecretRepo
 from octop.infra.db.repos.sessions import SessionRepo
 from octop.infra.db.repos.settings import SettingsRepo

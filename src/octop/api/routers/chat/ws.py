@@ -170,6 +170,7 @@ async def dashboard_chat_ws(
                         {"type": "error", "message": f"thread {thread_id!r} not found"},
                     )
                     continue
+
                 def _subscribe(tid: str = thread_id, cid: str = connection_id) -> None:
                     hub.subscribe(tid, cid)
 

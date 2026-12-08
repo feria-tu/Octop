@@ -54,18 +54,27 @@ async def test_websocket_replays_and_tails_database_without_live_hub_publication
     first = repo.append_event(
         run.run_id, "remote-node", run.fence, {"type": "token", "content": "missed"}
     )
+    async def next_replay_frame(ws) -> dict:
+        # Steer protocol frames (steer.queue_snapshot, …) can interleave with
+        # durable replay events; they are not run events.
+        while True:
+            frame = await ws.receive_json()
+            if str(frame.get("type", "")).startswith("steer."):
+                continue
+            return frame
+
     async with ws_connect(client._octop_app, chat_ws_path(aid, admin)) as ws:
         await ws.send_json(
             {"type": "subscribe", "thread_id": tid, "run_id": run.run_id, "after_seq": 0}
         )
-        assert await ws.receive_json() == first
-        assert (await ws.receive_json())["active"] is True
+        assert await next_replay_frame(ws) == first
+        assert (await next_replay_frame(ws))["active"] is True
         second = repo.append_event(
             run.run_id, "remote-node", run.fence, {"type": "token", "content": "remote"}
         )
         terminal = repo.commit(run.run_id, "remote-node", run.fence, {"text": "missedremote"})
-        assert await ws.receive_json() == second
-        assert await ws.receive_json() == terminal
+        assert await next_replay_frame(ws) == second
+        assert await next_replay_frame(ws) == terminal
 
     async with ws_connect(client._octop_app, chat_ws_path(aid, admin)) as ws:
         await ws.send_json(
@@ -76,4 +85,4 @@ async def test_websocket_replays_and_tails_database_without_live_hub_publication
                 "after_seq": second["seq"],
             }
         )
-        assert await ws.receive_json() == terminal
+        assert await next_replay_frame(ws) == terminal

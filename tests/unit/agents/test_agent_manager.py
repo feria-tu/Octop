@@ -87,6 +87,8 @@ def _seed_owned_execution(manager: AgentManager, agent_id: str, thread_id: str) 
         session_key=f"test:{thread_id}",
     )
     return uid
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("cancel_review", [False, True])
 async def test_manual_review_serializes_profile_edits_without_changing_session(

@@ -741,7 +741,7 @@ async def delete_user(
     await server.user_manager.remove(row.username, agent_manager=registry)
     from octop.infra.users.profile_avatar import delete_profile_avatar
 
-    delete_profile_avatar(server.services.paths.user_avatars_dir, str(user_id))
+    delete_profile_avatar(server.services.avatars("user"), str(user_id))
 
 
 @router.post("/{user_id}/avatar", status_code=201)

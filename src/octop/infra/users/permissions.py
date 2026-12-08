@@ -565,7 +565,6 @@ def validate_permission_keys(keys: list[str]) -> list[str]:
 def effective_permissions(user: PermissionUser) -> list[str]:
     """Permissions to expose on ``/auth/me`` / login (admin gets the picker catalog)."""
     if user.is_admin:
-    if user.is_admin:
         return sorted(ASSIGNABLE_PERMISSION_KEYS)
     if getattr(user, "department_id", None) is not None:
         return []

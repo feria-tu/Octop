@@ -14,9 +14,36 @@ class RunConflict(Exception):
     """Execution is stale, unauthorized, or requires reconciliation."""
 
 
+def _repair_surrogates(text: str) -> str:
+    """Rejoin split surrogate pairs and replace unpaired halves with U+FFFD.
+
+    Stream chunks can split one astral character across frames (or carry a
+    lone half), and neither SQLite nor PostgreSQL accepts those code points
+    in UTF-8 text. Mirror history projection so a durable event never fails
+    to persist over a surrogate.
+    """
+    return text.encode("utf-16-le", errors="surrogatepass").decode("utf-16-le", errors="replace")
+
+
+def _sanitize(value: Any) -> Any:
+    if isinstance(value, str):
+        return _repair_surrogates(value)
+    if isinstance(value, dict):
+        return {key: _sanitize(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_sanitize(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_sanitize(item) for item in value)
+    return value
+
+
 def encode(value: Any) -> str:
     return json.dumps(
-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+        _sanitize(value),
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
     )
 
 

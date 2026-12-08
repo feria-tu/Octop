@@ -81,10 +81,13 @@ async def _turn_then_rebind_body(
         )
         try:
             started = await ws_a.receive_json()
-            assert started["type"] == "run_started"
+            while started.get("type") != "run_started":
+                # Skip steer protocol frames (turn.started, …) ahead of the run.
+                started = await ws_a.receive_json()
             assert started["run_id"] and started["seq"] == 1
             first = await ws_a.receive_json()
-            assert first.get("type") == "token"
+            while first.get("type") != "token":
+                first = await ws_a.receive_json()
             assert first.get("content") == "first"
             assert first["run_id"] == started["run_id"]
         except BaseException:
@@ -227,8 +230,8 @@ async def test_ws_concurrent_subscribers_both_receive_later_chunks(env: Any) -> 
 
     a_frames, b_frames = await _turn_with_second_subscriber(c, aid, alice_auth, tid, gate)
 
-    assert a_frames[0]["type"] == "run_started"
-    assert a_frames[0]["run_id"] and a_frames[0]["seq"] == 1
+    started = next(f for f in a_frames if f.get("type") == "run_started")
+    assert started["run_id"] and started["seq"] == 1
     assert [f.get("content") for f in a_frames if f.get("type") == "token"] == ["first", "second"]
     assert a_frames[-1].get("type") == "done"
     assert b_frames[0] == {"type": "turn_status", "thread_id": tid, "active": True}

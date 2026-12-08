@@ -5498,11 +5498,7 @@ class AgentManager:
             from octop.infra.users.enterprise import SAFE_TOOLS
 
             managed_knowledge_tools = build_knowledge_tools(
-                SimpleNamespace(
-                    knowledge_repo=self._repos.knowledge_repo,
-                    settings_repo=self._repos.settings_repo,
-                    provider_repo=self._repos.provider_repo,
-                ),
+                KnowledgeToolServices(self),
                 granted_base_ids=parse_id_list_json(row.knowledge_base_ids) or [],
             )
 

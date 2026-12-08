@@ -25,6 +25,7 @@ from octop.infra.agents.experts.catalog import (
 from octop.infra.agents.settings.profile import welcome_from_row
 from octop.infra.agents.teams import is_team_agent
 from octop.infra.agents.teams.welcome import team_host_welcome_payload
+from octop.infra.errors import ErrorCode, OctopError
 from octop.infra.gateway.hitl.coordinator import (
     HitlChannelCoordinator,
     HitlStreamContext,
@@ -179,7 +180,6 @@ async def iter_dashboard_hitl_resume_sse(
             if not disconnected:
                 yield format_sse("chunk", {"type": "done", "hitl_paused": True})
             return
-        if not disconnected:
         if not disconnected:
             done = {"type": "done"}
             if hasattr(processor, "durable_done_chunk"):
