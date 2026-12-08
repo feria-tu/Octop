@@ -2429,13 +2429,56 @@ class AgentManager:
             ):
                 harness_manager = self._harness_manager
                 resume_config: dict[str, Any] = {}
+                # Durable resume replays the persisted graph state, which requires
+                # a LangGraph-shaped checkpointer that reports interrupt tasks.
+                # Fake/minimal harness agents (and agents whose graph cannot
+                # report state) resume through the harness as before.
+                harness_agent = self.get_agent(agent_id)
+                graph = getattr(harness_agent, "graph", None)
+                aget_state = getattr(graph, "aget_state", None)
+                run_service = self.run_service
+                active = None
+                if run_service is not None and aget_state is not None:
+                    from octop.infra.users.enterprise import db_call
+
+                    active = await db_call(run_service.repo.active, agent_id, thread_id)
+                durable_resume = False
+                durable_graph = False
+                run_request: dict[str, Any] | None = None
+                if (
+                    active is not None
+                    and active.state == "waiting_approval"
+                    and aget_state is not None
+                    and run_service is not None
+                ):
+                    run_request = json.loads(active.request_json)
+                    resume_config = run_service.resume_config(run_request, active)
+                    try:
+                        snapshot = await aget_state(resume_config)
+                    except Exception:
+                        snapshot = None
+                    durable_resume = hasattr(snapshot, "tasks")
+                    durable_graph = durable_resume
+                elif aget_state is not None:
+                    # Probe the graph shape so a durable agent without a run
+                    # awaiting approval still fails closed instead of resuming
+                    # outside its fence.
+                    try:
+                        probe = await aget_state({"configurable": {"thread_id": thread_id}})
+                    except Exception:
+                        probe = None
+                    durable_graph = hasattr(probe, "tasks")
+                if durable_graph and run_service is not None and not durable_resume:
+                    raise OctopError.localized(ErrorCode.RUN_CONFLICT, status=409)
 
                 def source() -> AsyncIterator[Any]:
-                    if self.run_service is not None:
+                    if durable_resume:
                         from octop_harness.protocols.langgraph import LangGraphProtocol
 
-                        protocol = LangGraphProtocol(graph=self.get_agent(agent_id).graph)
-                        return self.run_service.resume_source(
+                        assert run_service is not None  # noqa: S101
+                        assert graph is not None  # noqa: S101
+                        protocol = LangGraphProtocol(graph=graph)
+                        return run_service.resume_source(
                             protocol,
                             thread_id,
                             decisions,
@@ -2443,18 +2486,15 @@ class AgentManager:
                         )
                     return harness_manager.resume_hitl(agent_id, thread_id, decisions)
 
-                if self.run_service:
-                    from octop.infra.users.enterprise import db_call
-
-                    active = await db_call(self.run_service.repo.active, agent_id, thread_id)
-                    if active is None or active.state != "waiting_approval":
-                        raise OctopError.localized(ErrorCode.RUN_CONFLICT, status=409)
-                    resume_config = self.run_service.resume_config(
-                        json.loads(active.request_json), active
-                    )
-                    stream = self.run_service.stream(
+                if (
+                    durable_resume
+                    and run_service is not None
+                    and active is not None
+                    and run_request is not None
+                ):
+                    stream = run_service.stream(
                         agent_id,
-                        json.loads(active.request_json),
+                        run_request,
                         source,
                         resume_run_id=active.run_id,
                     )

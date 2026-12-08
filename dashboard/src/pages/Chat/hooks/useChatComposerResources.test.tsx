@@ -110,6 +110,16 @@ const model = (name: string): ResolvedModel => ({
 const baseAgents = [
   { agent_id: "expertA", knowledge_base_ids: ["k1"] },
   { agent_id: "expertB", knowledge_base_ids: ["k3"] },
+  {
+    agent_id: "personal",
+    enterprise_kind: "personal",
+    knowledge_base_ids: ["k1"],
+  },
+  {
+    agent_id: "department",
+    enterprise_kind: "department",
+    knowledge_base_ids: ["k1"],
+  },
 ];
 
 const baseKnowledgeBases = [
@@ -276,6 +286,8 @@ describe("managed assistant composer", () => {
       expect(result.current.selectedKnowledgeBaseIds).toEqual([]);
     },
   );
+});
+
 describe("useChatComposerResources — refresh restores defaults", () => {
   it("waits for the agent list, then selects expert knowledge bases and connectors", async () => {
     agentState.loading = true;

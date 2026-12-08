@@ -524,20 +524,118 @@ tests/         unit/ + integration/
 
 ## 🛠️ 开发
 
-**前置条件：** Python 3.12+、Node 18+、[uv](https://docs.astral.sh/uv/)
+**前置条件：** Python 3.12+、Node 18+、[uv](https://docs.astral.sh/uv/)。`mise.toml` 固定 Python 3.12 / Node 20 / npm 10（与 CI、Docker 一致）；更新的运行时只要满足最低版本也可用。
 
 ```bash
 # 后端
-make install          # pip install -e ".[dev]"
+make install          # uv sync
 make all              # format-all + lint + typecheck + test（发布门槛）
 
 # 前端（另开终端）
-make dev-frontend     # Vite 开发服务器 :5173
+cd dashboard && npm ci
+make dev-frontend     # Vite 开发服务器 :5173（可用 VITE_DEV_PORT 覆盖）
 make build-frontend   # 生产构建 → src/octop/dashboard/
 cd dashboard && npx tsc -b
 ```
 
 单独执行：`make test`、`make lint`、`make typecheck`、`make format`。
+
+### 本地开发启动
+
+以下流程已在 Windows（PowerShell）+ uv 0.11.15、`.venv` 内 Python 3.14.5、Node 24.15.0 / npm 11.12.1 上实际验证。仓库 `mise.toml` 固定 Python 3.12 / Node 20，两者都满足上面的最低要求。
+
+1. **安装依赖**
+
+   ```bash
+   uv sync                      # 后端，创建/复用 .venv
+   cd dashboard && npm ci       # 前端，约 1100 个包，约 1 分钟
+   ```
+
+2. **首次初始化** —— 在 `~/.octop/` 下创建 SQLite 数据库、JWT 密钥与首个管理员账号：
+
+   ```bash
+   uv run octop init
+   ```
+
+   若 `~/.octop/octop.db` 已存在会直接复用，可跳过此步。本地启动**不需要 `.env`**：默认使用 SQLite，LLM 供应商密钥可在控制台或 `~/.octop/env` 中配置。切勿提交真实密钥。
+
+3. **启动后端**（API + 已构建的控制台，默认 `127.0.0.1:8088`）：
+
+   ```bash
+   uv run octop run
+
+   # 自定义端口
+   OCTOP_PORT=8088 uv run octop run               # bash / macOS / Linux
+   $env:OCTOP_PORT='8088'; uv run octop run       # PowerShell
+   ```
+
+   主机/端口优先级：CLI `--host`/`--port` > `OCTOP_BIND_HOST`/`OCTOP_PORT` > `~/.octop/config.json` > 默认 `8088`。若已有配置文件存了其他端口，请显式传 `OCTOP_PORT`，或让下面的 `VITE_API_PORT` 与之保持一致。
+
+4. **启动前端开发服务器**（另开终端；`/api` 会代理到后端）：
+
+   ```bash
+   cd dashboard
+   npm run dev                                          # Vite :5173，API → 127.0.0.1:8088
+   VITE_DEV_PORT=5273 VITE_API_PORT=8088 npm run dev    # bash：自定义端口
+   ```
+
+   PowerShell：
+
+   ```powershell
+   cd dashboard
+   $env:VITE_DEV_PORT='5273'; $env:VITE_API_PORT='8088'; npm run dev -- --strictPort
+   ```
+
+   `VITE_DEV_PORT` 为前端端口；`VITE_API_PORT` 必须与后端一致。若默认端口已被其他进程占用，Vite 会**静默顺延**到下一个空闲端口，页面可能连到别的项目 —— 请加 `--strictPort` 并换一个空闲端口（本次验证机器上 `5173` 已被占用，改用 `5273`）。
+
+   `make dev` 可在一个前台进程里同时启动前后端（需要 bash，Windows 下用 Git Bash）。
+
+5. **访问地址**
+
+   | 地址 | 说明 |
+   |------|------|
+   | http://127.0.0.1:5273 | Web 控制台（Vite 开发模式，按你的 `VITE_DEV_PORT` 调整） |
+   | http://127.0.0.1:8088/api/health | 后端健康检查（`{"ok":true,...}`） |
+   | http://127.0.0.1:8088 | 生产单进程构建（执行过 `make build-frontend` 后） |
+
+   实测结果：`GET /api/health` → 200、`GET /` → 200、`GET /login` → 200，经 Vite 代理的 `GET /api/health` → 200，且 Vite 无编译错误。
+
+6. **运行测试**
+
+   ```bash
+   uv run pytest tests/unit -x -q     # 后端；完整门禁：make all
+   cd dashboard && npm test           # 前端（Vitest）
+   cd dashboard && npx tsc -b         # 前端类型检查
+   ```
+
+7. **停止 / 重启（Windows PowerShell，后台启动时）**
+
+   ```powershell
+   # 停止占用端口的进程
+   Get-NetTCPConnection -LocalPort 8088,5273 -State Listen -ErrorAction SilentlyContinue |
+     Select-Object -ExpandProperty OwningProcess -Unique |
+     ForEach-Object { Stop-Process -Id $_ -Force }
+   ```
+
+   后台启动，日志写到仓库外：
+
+   ```powershell
+   $env:OCTOP_PORT='8088'
+   $log = "$env:TEMP\octop-dev"; New-Item -ItemType Directory -Force $log | Out-Null
+   Start-Process 'D:\Octop\.venv\Scripts\octop.exe' -ArgumentList 'run' `
+     -WorkingDirectory 'D:\Octop' -WindowStyle Hidden `
+     -RedirectStandardOutput "$log\backend.log" -RedirectStandardError "$log\backend.err.log" -PassThru
+   ```
+
+   前端同理（`npm.cmd run dev -- --strictPort`），并设置 `VITE_DEV_PORT` / `VITE_API_PORT`。
+
+8. **Windows 常见问题**
+
+   - PowerShell 用 `$env:NAME='value'`；`NAME=value cmd` 是 bash 专用写法。
+   - 最常见的问题是端口冲突：Vite 不会报错而是自动顺延端口。请加 `--strictPort`。
+   - 绑定 `127.0.0.1` 一般不会触发 Windows 防火墙；绑定 `0.0.0.0` 可能为 `node.exe` / `python.exe` 弹出防火墙提示，选择允许专用网络即可。
+   - 本地可不装 `mise`；若未安装，确保 `PATH` 上的 `python` / `node` / `npm` 满足上述最低版本。
+   - 首次 `uv sync` 会下载 harness 依赖栈，可能需要几分钟；之后为增量更新。
 
 
 ## 🔒 安全与隐私

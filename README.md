@@ -528,20 +528,118 @@ tests/         unit/ + integration/
 
 ## 🛠️ Development
 
-**Prerequisites:** Python 3.12+, Node 18+, [uv](https://docs.astral.sh/uv/)
+**Prerequisites:** Python 3.12+, Node 18+, [uv](https://docs.astral.sh/uv/). `mise.toml` pins Python 3.12 / Node 20 / npm 10 (what CI and Docker use); newer runtimes that still meet the minimums also work.
 
 ```bash
 # Backend
-make install          # pip install -e ".[dev]"
+make install          # uv sync
 make all              # format-all + lint + typecheck + test (ship bar)
 
 # Frontend (separate terminal)
+cd dashboard && npm ci
 make dev-frontend     # Vite dev server on :5173 (override with VITE_DEV_PORT)
 make build-frontend   # production build → src/octop/dashboard/
 cd dashboard && npx tsc -b
 ```
 
 Individual targets: `make test`, `make lint`, `make typecheck`, `make format`.
+
+### Local development startup
+
+Verified on Windows (PowerShell) with uv 0.11.15, Python 3.14.5 in `.venv`, and Node 24.15.0 / npm 11.12.1. The repo pins Python 3.12 / Node 20 in `mise.toml`, so either satisfies the minimums above.
+
+1. **Install dependencies**
+
+   ```bash
+   uv sync                      # backend; creates/reuses .venv
+   cd dashboard && npm ci       # frontend; ~1100 packages, about a minute
+   ```
+
+2. **Initialize (first run only)** — creates the SQLite database, JWT secret, and first admin account under `~/.octop/`:
+
+   ```bash
+   uv run octop init
+   ```
+
+   An existing `~/.octop/octop.db` is reused as-is, so skip this step then. No `.env` is required for local startup: the default database is SQLite, and LLM provider keys can be set in the dashboard or in `~/.octop/env`. Never commit real keys.
+
+3. **Start the backend** (API + built dashboard, default `127.0.0.1:8088`):
+
+   ```bash
+   uv run octop run
+
+   # custom port
+   OCTOP_PORT=8088 uv run octop run               # bash / macOS / Linux
+   $env:OCTOP_PORT='8088'; uv run octop run       # PowerShell
+   ```
+
+   Host/port precedence: CLI `--host`/`--port` > `OCTOP_BIND_HOST`/`OCTOP_PORT` > `~/.octop/config.json` > default `8088`. If an existing config file stores another port, pass `OCTOP_PORT` or match `VITE_API_PORT` below.
+
+4. **Start the frontend dev server** (separate terminal; `/api` is proxied to the backend):
+
+   ```bash
+   cd dashboard
+   npm run dev                                          # Vite on :5173, API → 127.0.0.1:8088
+   VITE_DEV_PORT=5273 VITE_API_PORT=8088 npm run dev    # bash: custom ports
+   ```
+
+   PowerShell:
+
+   ```powershell
+   cd dashboard
+   $env:VITE_DEV_PORT='5273'; $env:VITE_API_PORT='8088'; npm run dev -- --strictPort
+   ```
+
+   `VITE_DEV_PORT` changes the dev-server port; `VITE_API_PORT` must match the backend. If the default port is already owned by another process, Vite silently picks the next free one and a stale page can talk to the wrong project — pass `--strictPort` and choose a free port (this machine used `5273` because `5173` was taken).
+
+   `make dev` starts both dev servers in one foreground process (requires bash; use Git Bash on Windows).
+
+5. **Access**
+
+   | URL | What |
+   |-----|------|
+   | http://127.0.0.1:5273 | Web dashboard (Vite dev; use your `VITE_DEV_PORT`) |
+   | http://127.0.0.1:8088/api/health | Backend health check (`{"ok":true,...}`) |
+   | http://127.0.0.1:8088 | Production single-process build (after `make build-frontend`) |
+
+   Verified: `GET /api/health` → 200, `GET /` → 200, `GET /login` → 200, and `GET /api/health` through the Vite proxy → 200, with no Vite compile errors.
+
+6. **Run tests**
+
+   ```bash
+   uv run pytest tests/unit -x -q     # backend; full gate: make all
+   cd dashboard && npm test           # frontend (Vitest)
+   cd dashboard && npx tsc -b         # frontend typecheck
+   ```
+
+7. **Stop / restart (Windows PowerShell, when started detached)**
+
+   ```powershell
+   # stop whatever owns the ports
+   Get-NetTCPConnection -LocalPort 8088,5273 -State Listen -ErrorAction SilentlyContinue |
+     Select-Object -ExpandProperty OwningProcess -Unique |
+     ForEach-Object { Stop-Process -Id $_ -Force }
+   ```
+
+   Start detached with logs outside the repo:
+
+   ```powershell
+   $env:OCTOP_PORT='8088'
+   $log = "$env:TEMP\octop-dev"; New-Item -ItemType Directory -Force $log | Out-Null
+   Start-Process 'D:\Octop\.venv\Scripts\octop.exe' -ArgumentList 'run' `
+     -WorkingDirectory 'D:\Octop' -WindowStyle Hidden `
+     -RedirectStandardOutput "$log\backend.log" -RedirectStandardError "$log\backend.err.log" -PassThru
+   ```
+
+   Use the same pattern for the frontend (`npm.cmd run dev -- --strictPort`) with `VITE_DEV_PORT` / `VITE_API_PORT` set.
+
+8. **Windows notes**
+
+   - PowerShell uses `$env:NAME='value'`; the `NAME=value cmd` form is bash-only.
+   - Port collisions are the common failure: Vite increments ports instead of failing. Use `--strictPort`.
+   - Binding to `127.0.0.1` normally keeps Windows Firewall quiet; binding `0.0.0.0` can trigger a prompt for `node.exe` / `python.exe` — allow private networks.
+   - `mise` is optional locally; if it is not installed, make sure `python` / `node` / `npm` on `PATH` meet the minimums above.
+   - The first `uv sync` downloads the harness stack and can take a few minutes; later runs are incremental.
 
 ## 🔒 Security & privacy
 

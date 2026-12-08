@@ -952,11 +952,25 @@ class GlobalProcessor:
             "runtime",
             "department",
         }:
-            return (
+            managed_ref = (
                 providers.resolve_explicit_default_model(
                     managed_row, self._agent_manager.get_config(agent_id)
                 )
                 or self._agent_manager.resolve_fallback_model_ref()
+            )
+            candidate = (
+                managed_ref.strip()
+                if isinstance(managed_ref, str) and managed_ref.strip()
+                else None
+            )
+            if candidate is None:
+                return _ResolvedModelRoute(None, automatic=True)
+            return _ResolvedModelRoute(
+                providers.resolve_model_for_multimodal_turn(
+                    candidate,
+                    needs_multimodal=needs_multimodal,
+                ),
+                automatic=True,
             )
         thread_model = self._agent_manager.get_thread_model(agent_id, thread_id)
         thread_row = self._thread_registry.get_thread(thread_id)

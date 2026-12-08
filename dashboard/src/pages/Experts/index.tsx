@@ -129,12 +129,6 @@ export default function ExpertsPage() {
   const managedEmployee =
     !!currentUser?.department_id && currentUser.role !== "admin";
 
-  const canManagePublished = useCallback(
-    (expert: PublishedExpert) =>
-      currentUser?.role === "admin" ||
-      String(currentUser?.id) === expert.created_by,
-    [currentUser],
-  );
   const canAddCloudExpert = navAllowed(currentUser, "bridge");
   const openCloudCollab = useCallback(() => {
     navigate("/bridge?create=1");

@@ -54,6 +54,7 @@ async def test_websocket_replays_and_tails_database_without_live_hub_publication
     first = repo.append_event(
         run.run_id, "remote-node", run.fence, {"type": "token", "content": "missed"}
     )
+
     async def next_replay_frame(ws) -> dict:
         # Steer protocol frames (steer.queue_snapshot, …) can interleave with
         # durable replay events; they are not run events.

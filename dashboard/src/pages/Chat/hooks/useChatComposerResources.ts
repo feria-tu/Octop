@@ -200,13 +200,12 @@ export function useChatComposerResources(
         ? null
         : local
         ? local.model
-        : stickyModel || expertDefaultModel || preferredModel || null,
+        : stickyModel || expertDefaultModel || null,
     );
   }, [
     resolvedAgentId,
     activeThreadId,
     stickyModel,
-    preferredModel,
     expertDefaultModel,
     conversationOverrides,
     managed,
